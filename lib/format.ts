@@ -19,8 +19,11 @@ export const tc = (v: number, inv = false): string => !isFinite(v) ? '' : (inv ?
 export const chip = (v: number, inv = false, pp = false): string => {
   if (!isFinite(v)) return '<span class="d nt">nuevo</span>'
   const good = inv ? v <= 0 : v >= 0
-  const cls = Math.abs(v) < 0.0005 ? 'nt' : good ? 'up' : 'dn'
-  return `<span class="d ${cls}">${pp ? spp(v) : sg(v)}</span>`
+  const neutral = Math.abs(v) < 0.0005
+  const cls = neutral ? 'nt' : good ? 'up' : 'dn'
+  const arrow = neutral ? '' : good ? '↑' : '↓'
+  const val = pp ? spp(v) : nf(1).format(Math.abs(v * 100)) + '%'
+  return `<span class="d ${cls}">${arrow}${arrow ? '&thinsp;' : ''}${val}</span>`
 }
 
 export const dchip = (v: number, inv = false, unit = 'días'): string =>
