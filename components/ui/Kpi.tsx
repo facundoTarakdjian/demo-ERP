@@ -14,7 +14,7 @@ export default function Kpi({ label, value, delta }: KpiProps) {
         className={`v${isLong ? ' long' : ''}`}
         dangerouslySetInnerHTML={{ __html: value.replace(/^(−?)US\$ /, '$1<small>US$</small> ') }}
       />
-      {delta && <div className="ds" dangerouslySetInnerHTML={{ __html: delta }} />}
+      <div className="ds" dangerouslySetInnerHTML={{ __html: delta ?? '' }} />
     </div>
   )
 }
