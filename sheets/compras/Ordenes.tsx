@@ -33,7 +33,7 @@ export default function OrdenesSheet() {
     const p = getPeriod(filters)
     const { PO, SUP } = ds
 
-    const open = PO.filter(o => o.st === 'open' || o.st === 'partial' || !o.st)
+    const open = PO.filter(o => o.st === 'Atrasada' || o.st === 'En tránsito' || o.st === 'Confirmada')
     const late = open.filter(o => o.late > 0)
     const totAmt = open.reduce((s, o) => s + o.amt, 0)
 

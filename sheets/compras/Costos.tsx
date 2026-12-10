@@ -66,9 +66,9 @@ export default function CostosSheet() {
     if (!selLine) return {}
     return {
       animationDuration: 700, textStyle: { fontFamily: 'Inter, Helvetica Neue, Arial, sans-serif', color: T.mut }, grid: baseGrid,
-      tooltip: { ...tip(T), trigger: 'axis', valueFormatter: (v: unknown) => typeof v === 'number' ? v.toFixed(3) : String(v) },
+      tooltip: { ...tip(T), trigger: 'axis', valueFormatter: (v: unknown) => typeof v === 'number' ? `${((v - 1) * 100).toFixed(1)}%` : String(v) },
       xAxis: xc(T, ms.map(m => mlab(months, NM, m))),
-      yAxis: { type: 'value', axisLabel: { color: T.mut, formatter: (v: number) => v.toFixed(2) }, splitLine: { lineStyle: { color: T.grid } } },
+      yAxis: { type: 'value', axisLabel: { color: T.mut, formatter: (v: number) => `${((v - 1) * 100).toFixed(1)}%` }, splitLine: { lineStyle: { color: T.grid } } },
       series: [
         { name: 'Índice de costos', type: 'line', data: selLine.ciVals, symbol: 'none', lineStyle: { color: T.terra, width: 2.5 }, itemStyle: { color: T.terra } },
         { name: 'Índice de precios', type: 'line', data: selLine.piVals, symbol: 'none', lineStyle: { color: T.petrol, width: 2.5 }, itemStyle: { color: T.petrol } },
@@ -114,7 +114,7 @@ export default function CostosSheet() {
               ))}
             </div>
           </div>
-          <p className="sub">{selLine?.name ?? ''} · base 1.000</p>
+          <p className="sub">{selLine?.name ?? ''} · variación % acumulada desde inicio del período</p>
           <div className="fig t"><div><Chart option={idxOption} /></div></div>
           <div className="legend">
             <span><i className="ln" style={{ background: T.terra }}></i>Índice costos</span>

@@ -6,7 +6,7 @@ import { getPeriod } from '@/lib/models/period'
 import { buildRowIndexes, getFilteredIndex, sum } from '@/lib/models/aggregations'
 import { computeFinancials, computePURF, computeScopedFIN } from '@/lib/models/finance'
 import { getT, LC } from '@/lib/palette'
-import { usd, pct, chip, mlab } from '@/lib/format'
+import { usd, pct, chip, spp, mlab } from '@/lib/format'
 import { tip, xc, yv, baseGrid } from '@/lib/chartDefaults'
 import Chart from '@/components/Chart'
 import SheetHeader from '@/components/layout/SheetHeader'
@@ -55,7 +55,7 @@ export default function GastosSheet() {
 
     const ms = Array.from({ length: p.b - p.a + 1 }, (_, i) => p.a + i)
 
-    return { p, T, find, kpis, ms, FIN, months, NM, com, log2, sue, otr, dep, int, LC: LC(T), scopeNote }
+    return { p, T, find, kpis, ms, FIN, months, NM, com, log2, sue, otr, dep, int, pcom, plog, psue, potr, LC: LC(T), scopeNote }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [y, z, ch, vend, line, dateTo])
 
@@ -76,21 +76,34 @@ export default function GastosSheet() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [computed])
 
-  const mixOption = useMemo((): ChartOption => {
-    const { T, com, log2, sue, otr } = computed
+  const yoyOption = useMemo((): ChartOption => {
+    const { T, com, log2, sue, otr, pcom, plog, psue, potr } = computed
+    const cats = ['Comisiones', 'Logística', 'Sueldos', 'Otros']
+    const vals = [
+      pcom > 0 ? com / pcom - 1 : 0,
+      plog > 0 ? log2 / plog - 1 : 0,
+      psue > 0 ? sue / psue - 1 : 0,
+      potr > 0 ? otr / potr - 1 : 0,
+    ]
+    const mx = Math.max(...vals.map(Math.abs), 0.05) * 1.4
     return {
-      animationDuration: 700, textStyle: { fontFamily: 'Inter, Helvetica Neue, Arial, sans-serif', color: T.mut },
-      tooltip: { ...tip(T), trigger: 'item' },
+      animationDuration: 700, textStyle: { fontFamily: 'Inter, Helvetica Neue, Arial, sans-serif', color: T.mut }, grid: { ...baseGrid, left: 100 },
+      tooltip: { ...tip(T), trigger: 'axis', valueFormatter: (v: unknown) => typeof v === 'number' ? spp(v) : String(v) },
+      xAxis: { type: 'value', min: -mx, max: mx, axisLabel: { color: T.mut, formatter: (v: number) => spp(v) }, splitLine: { lineStyle: { color: T.grid } } },
+      yAxis: { type: 'category', data: cats, axisLabel: { color: T.ink, fontSize: 11 }, axisTick: { show: false }, axisLine: { show: false } },
       series: [{
-        type: 'pie', radius: ['35%', '65%'],
-        data: [
-          { name: 'Comisiones', value: com, itemStyle: { color: T.mist } },
-          { name: 'Logística', value: log2, itemStyle: { color: T.petrol } },
-          { name: 'Sueldos', value: sue, itemStyle: { color: T.sage } },
-          { name: 'Otros', value: otr, itemStyle: { color: T.sand } },
-        ],
-        itemStyle: { borderRadius: 4, borderWidth: 2, borderColor: T.panel },
-        label: { formatter: (q: { name: string; percent: number }) => `${q.name}\n${q.percent.toFixed(1)}%`, fontSize: 11, color: T.ink },
+        type: 'bar', barWidth: '55%',
+        data: vals.map(v => ({
+          value: v,
+          itemStyle: { color: v >= 0 ? T.wine : T.petrol, borderRadius: v >= 0 ? [0, 4, 4, 0] : [4, 0, 0, 4] },
+        })),
+        label: {
+          show: true,
+          position: (q: { dataIndex: number }) => (vals[q.dataIndex] ?? 0) >= 0 ? 'right' : 'left',
+          formatter: (q: { value: number }) => spp(q.value),
+          color: T.ink, fontSize: 11,
+        },
+        markLine: { silent: true, symbol: 'none', data: [{ xAxis: 0 }], lineStyle: { color: T.line, width: 1 } },
       }],
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -118,9 +131,9 @@ export default function GastosSheet() {
           </div>
         </section>
         <section className="card">
-          <h3>Mix de gastos</h3>
-          <p className="sub">Distribución del período</p>
-          <div className="fig t"><div><Chart option={mixOption} /></div></div>
+          <h3>Variación año sobre año</h3>
+          <p className="sub">{p.lab} vs {p.py} — qué categoría subió más</p>
+          <div className="fig t"><div><Chart option={yoyOption} /></div></div>
         </section>
       </div>
     </>

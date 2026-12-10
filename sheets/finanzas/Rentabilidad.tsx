@@ -83,9 +83,17 @@ export default function RentabilidadSheet() {
         name: CH[ci],
         type: 'scatter',
         data: scatter.filter(d => d.ch === ci).map(d => ({ x: d.x, y: d.y, name: d.name })),
-        symbolSize: 8,
-        itemStyle: { color: lc[ci] ?? T.mist, opacity: 0.7 },
+        symbolSize: 9,
+        itemStyle: { color: lc[ci] ?? T.mist, opacity: 0.75 },
         encode: { x: 'x', y: 'y' },
+        ...(ci === 0 ? {
+          markLine: {
+            silent: true, symbol: 'none',
+            data: [{ yAxis: 0.3 }],
+            lineStyle: { color: T.terra, type: 'dashed' as const, width: 1.5 },
+            label: { show: true, formatter: 'Meta margen 30%', color: T.terra, fontSize: 10, position: 'end' },
+          },
+        } : {}),
       })),
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -77,6 +77,35 @@ export default function ProveedoresSheet() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [computed])
 
+  const riskOption = useMemo((): ChartOption => {
+    const { T, supPur, SUP } = computed
+    return {
+      animationDuration: 700, textStyle: { fontFamily: 'Inter, Helvetica Neue, Arial, sans-serif', color: T.mut }, grid: baseGrid,
+      tooltip: {
+        ...tip(T), trigger: 'item',
+        formatter: (q: { data: { name: string; x: number; y: number; v: number } }) =>
+          `${esc(q.data.name)}<br>OTIF: ${pct(q.data.x)}<br>Lead time: ${num(q.data.y)} días<br>Compras: ${usd(q.data.v)}`,
+      },
+      xAxis: { type: 'value', min: 0.5, max: 1, name: 'OTIF', nameTextStyle: { color: T.mut, fontSize: 10 }, axisLabel: { color: T.mut, formatter: (v: number) => pct(v) }, splitLine: { lineStyle: { color: T.grid } } },
+      yAxis: { type: 'value', name: 'Lead time (días)', nameTextStyle: { color: T.mut, fontSize: 10 }, axisLabel: { color: T.mut, formatter: (v: number) => `${v}d` }, splitLine: { lineStyle: { color: T.grid } } },
+      series: [{
+        type: 'scatter',
+        data: supPur.map(r => ({ name: r.s2.n, x: r.s2.otif, y: r.s2.lead, v: r.v })),
+        symbolSize: (d: { v: number }) => Math.max(10, Math.min(40, Math.sqrt(d.v / 5000))),
+        encode: { x: 'x', y: 'y' },
+        itemStyle: { color: (p: { data: { x: number } }) => p.data.x >= 0.9 ? T.petrol : p.data.x >= 0.75 ? T.sand : T.wine, opacity: 0.8 },
+        label: { show: true, formatter: (q: { data: { name: string } }) => q.data.name, fontSize: 10, color: T.ink, position: 'top' },
+        markLine: {
+          silent: true, symbol: 'none',
+          data: [{ xAxis: 0.9 }],
+          lineStyle: { color: T.terra, type: 'dashed' as const, width: 1.5 },
+          label: { show: true, formatter: 'OTIF 90%', color: T.terra, fontSize: 10 },
+        },
+      }],
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [computed])
+
   const { p, T, find, kpis, supPur, totV, scopeNote } = computed
 
   return (
@@ -123,6 +152,14 @@ export default function ProveedoresSheet() {
               </tbody>
             </table>
           </div>
+        </section>
+      </div>
+
+      <div className="grid" style={{ marginBottom: 16 }}>
+        <section className="card">
+          <h3>Mapa de riesgo: OTIF vs Lead time</h3>
+          <p className="sub">Tamaño de burbuja proporcional al volumen de compras — cuadrante superior izquierdo = mayor riesgo</p>
+          <div className="fig t"><div><Chart option={riskOption} style={{ height: '340px' }} /></div></div>
         </section>
       </div>
     </>

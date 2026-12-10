@@ -101,14 +101,18 @@ export default function ResultadosSheet() {
   const mgOption = useMemo((): ChartOption => {
     const { T, ms, FIN, months, NM } = computed
     return {
-      animationDuration: 700, textStyle: { fontFamily: 'Inter, Helvetica Neue, Arial, sans-serif', color: T.mut }, grid: baseGrid,
+      animationDuration: 700, textStyle: { fontFamily: 'Inter, Helvetica Neue, Arial, sans-serif', color: T.mut }, grid: { ...baseGrid, right: 50 },
+      legend: { top: 4, right: 10, textStyle: { color: T.mut, fontSize: 11 } },
       tooltip: { ...tip(T), trigger: 'axis', valueFormatter: (v: unknown) => typeof v === 'number' ? axp(v) : String(v) },
       xAxis: xc(T, ms.map(m => mlab(months, NM, m))),
-      yAxis: yv(T, axp),
+      yAxis: [
+        { type: 'value', name: 'Bruto', nameTextStyle: { color: T.mut, fontSize: 10 }, splitLine: { lineStyle: { color: T.grid } }, axisLabel: { color: T.mut, fontSize: 11, formatter: (v: number) => axp(v) }, min: 0, max: 0.35 },
+        { type: 'value', name: 'EBITDA/Neto', nameTextStyle: { color: T.mut, fontSize: 10 }, splitLine: { show: false }, axisLabel: { color: T.mut, fontSize: 11, formatter: (v: number) => axp(v) }, min: 0, max: 0.12, position: 'right' },
+      ],
       series: [
-        { name: 'Margen bruto', type: 'line', data: ms.map(m => FIN.N[m] ? (FIN.N[m] - FIN.K[m]) / FIN.N[m] : 0), symbol: 'circle', symbolSize: 5, lineStyle: { color: T.petrol, width: 2.5 }, itemStyle: { color: T.petrol } },
-        { name: 'Margen EBITDA', type: 'line', data: ms.map(m => FIN.N[m] ? FIN.ebitda[m] / FIN.N[m] : 0), symbol: 'circle', symbolSize: 5, lineStyle: { color: T.sage, width: 2.5 }, itemStyle: { color: T.sage } },
-        { name: 'Margen neto', type: 'line', data: ms.map(m => FIN.N[m] ? FIN.net[m] / FIN.N[m] : 0), symbol: 'circle', symbolSize: 5, lineStyle: { color: T.terra, width: 2 }, itemStyle: { color: T.terra } },
+        { name: 'Margen bruto', type: 'line', yAxisIndex: 0, data: ms.map(m => FIN.N[m] ? (FIN.N[m] - FIN.K[m]) / FIN.N[m] : 0), symbol: 'circle', symbolSize: 5, lineStyle: { color: T.petrol, width: 2.5 }, itemStyle: { color: T.petrol } },
+        { name: 'Margen EBITDA', type: 'line', yAxisIndex: 1, data: ms.map(m => FIN.N[m] ? FIN.ebitda[m] / FIN.N[m] : 0), symbol: 'circle', symbolSize: 5, lineStyle: { color: T.sage, width: 2.5 }, itemStyle: { color: T.sage } },
+        { name: 'Margen neto', type: 'line', yAxisIndex: 1, data: ms.map(m => FIN.N[m] ? FIN.net[m] / FIN.N[m] : 0), symbol: 'circle', symbolSize: 4, lineStyle: { color: T.terra, width: 2 }, itemStyle: { color: T.terra } },
       ],
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps

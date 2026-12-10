@@ -6,7 +6,7 @@ import { getPeriod } from '@/lib/models/period'
 import { buildRowIndexes, getFilteredIndex } from '@/lib/models/aggregations'
 import { computeFinancials, computePURF, computeScopedFIN } from '@/lib/models/finance'
 import { getT } from '@/lib/palette'
-import { usd, pct, num, chip, esc } from '@/lib/format'
+import { usd, pct, num, chip, esc, mlab } from '@/lib/format'
 import { tip, xc, yv, ycat, baseGrid } from '@/lib/chartDefaults'
 import Chart from '@/components/Chart'
 import SheetHeader from '@/components/layout/SheetHeader'
@@ -63,8 +63,9 @@ export default function CobranzasSheet() {
     ]
 
     const agingLabels = ['0-30 días', '31-60 días', '61-90 días', '91-120 días', '+120 días']
+    const { months, NM } = ds
 
-    return { p, T, find, kpis, aging, agingLabels, topDebtors, totalAR, FIN, scopeNote }
+    return { p, T, find, kpis, aging, agingLabels, topDebtors, totalAR, FIN, scopeNote, months, NM }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [y, z, ch, vend, line, dateTo])
 
@@ -87,12 +88,12 @@ export default function CobranzasSheet() {
   }, [computed])
 
   const dsoOption = useMemo((): ChartOption => {
-    const { T, FIN, p } = computed
+    const { T, FIN, p, months, NM } = computed
     const ms = Array.from({ length: p.b - p.a + 1 }, (_, i) => p.a + i)
     return {
       animationDuration: 700, textStyle: { fontFamily: 'Inter, Helvetica Neue, Arial, sans-serif', color: T.mut }, grid: baseGrid,
       tooltip: { ...tip(T), trigger: 'axis', valueFormatter: (v: unknown) => typeof v === 'number' ? `${num(Math.round(v))} días` : String(v) },
-      xAxis: xc(T, ms.map(m => String(m + 1))),
+      xAxis: xc(T, ms.map(m => mlab(months, NM, m))),
       yAxis: { type: 'value', axisLabel: { color: T.mut, formatter: (v: number) => `${Math.round(v)}d` }, splitLine: { lineStyle: { color: T.grid } } },
       series: [{
         type: 'line', data: ms.map(m => FIN.dso[m]), symbol: 'circle', symbolSize: 5,
