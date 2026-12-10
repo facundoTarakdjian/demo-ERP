@@ -73,27 +73,30 @@ export default function RentabilidadSheet() {
   }, [y, z, ch, vend, line, dateTo])
 
   const scOption = useMemo((): ChartOption => {
-    const { T, scatter, LC: lc } = computed
+    const { T, scatter, LC: lc, avgMg } = computed
     return {
       animationDuration: 700, textStyle: { fontFamily: 'Inter, Helvetica Neue, Arial, sans-serif', color: T.mut }, grid: baseGrid,
-      tooltip: { ...tip(T), trigger: 'item', formatter: (q: { data: { x: number; y: number; name: string } }) => `${esc(q.data.name)}<br>Ventas: ${usd(q.data.x)}<br>Margen: ${pct(q.data.y)}` },
-      xAxis: { type: 'value', axisLabel: { color: T.mut, formatter: (v: number) => usd(v) } },
-      yAxis: { type: 'value', axisLabel: { color: T.mut, formatter: (v: number) => pct(v) }, splitLine: { lineStyle: { color: T.grid } } },
-      series: CH.map((_, ci) => ({
-        name: CH[ci],
+      legend: { top: 4, right: 10, textStyle: { color: T.mut, fontSize: 11 } },
+      tooltip: {
+        ...tip(T), trigger: 'item',
+        formatter: (q: { data: [number, number, string] }) =>
+          `<b>${esc(q.data[2])}</b><br>Ventas: ${usd(q.data[0])}<br>Margen: ${pct(q.data[1])}`,
+      },
+      xAxis: { type: 'value', name: 'Ventas', nameTextStyle: { color: T.mut, fontSize: 10 }, axisLabel: { color: T.mut, formatter: (v: number) => usd(v) }, splitLine: { show: false } },
+      yAxis: { type: 'value', name: 'Margen', nameTextStyle: { color: T.mut, fontSize: 10 }, axisLabel: { color: T.mut, formatter: (v: number) => pct(v) }, splitLine: { lineStyle: { color: T.grid } },
+        markLine: {
+          silent: true, symbol: 'none',
+          data: [{ yAxis: 0.3 }],
+          lineStyle: { color: T.terra, type: 'dashed' as const, width: 1.5 },
+          label: { show: true, formatter: 'Meta 30%', color: T.terra, fontSize: 10 },
+        },
+      },
+      series: CH.map((name, ci) => ({
+        name,
         type: 'scatter',
-        data: scatter.filter(d => d.ch === ci).map(d => ({ x: d.x, y: d.y, name: d.name })),
+        data: scatter.filter(d => d.ch === ci).map(d => [d.x, d.y, d.name] as [number, number, string]),
         symbolSize: 9,
-        itemStyle: { color: lc[ci] ?? T.mist, opacity: 0.75 },
-        encode: { x: 'x', y: 'y' },
-        ...(ci === 0 ? {
-          markLine: {
-            silent: true, symbol: 'none',
-            data: [{ yAxis: 0.3 }],
-            lineStyle: { color: T.terra, type: 'dashed' as const, width: 1.5 },
-            label: { show: true, formatter: 'Meta margen 30%', color: T.terra, fontSize: 10, position: 'end' },
-          },
-        } : {}),
+        itemStyle: { color: lc[ci] ?? T.mist, opacity: 0.78 },
       })),
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
